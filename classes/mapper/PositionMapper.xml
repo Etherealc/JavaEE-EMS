@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.js.ccit.mapper.PositionMapper">
+    <resultMap id="positionMap" type="Position">
+        <id property="id" column="id"/>
+        <result property="positionName" column="position_name"/>
+        <result property="deptId" column="dept_id"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+        <association property="dept" javaType="Dept">
+            <id property="id" column="dept_id"/>
+            <result property="deptName" column="dept_name"/>
+        </association>
+    </resultMap>
+
+    <select id="findById" resultMap="positionMap">
+        SELECT p.*, d.dept_name
+        FROM t_position p
+        LEFT JOIN t_dept d ON p.dept_id = d.id
+        WHERE p.id = #{id}
+    </select>
+
+    <select id="findAll" resultMap="positionMap">
+        SELECT p.*, d.dept_name
+        FROM t_position p
+        LEFT JOIN t_dept d ON p.dept_id = d.id
+        ORDER BY p.create_time DESC
+    </select>
+
+    <select id="findByDeptId" resultMap="positionMap">
+        SELECT p.*, d.dept_name
+        FROM t_position p
+        LEFT JOIN t_dept d ON p.dept_id = d.id
+        WHERE p.dept_id = #{deptId}
+        ORDER BY p.create_time DESC
+    </select>
+
+    <insert id="insert" parameterType="Position">
+        INSERT INTO t_position (position_name, dept_id, create_time, update_time)
+        VALUES (#{positionName}, #{deptId}, #{createTime}, #{updateTime})
+    </insert>
+
+    <update id="update" parameterType="Position">
+        UPDATE t_position
+        <set>
+            <if test="positionName != null">position_name = #{positionName},</if>
+            <if test="deptId != null">dept_id = #{deptId},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <delete id="delete">
+        DELETE FROM t_position WHERE id = #{id}
+    </delete>
+
+    <select id="countByPositionId" resultType="int">
+        SELECT COUNT(*) FROM t_employee WHERE position_id = #{id}
+    </select>
+</mapper>

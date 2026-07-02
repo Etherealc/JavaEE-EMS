@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.js.ccit.mapper.EmployeeMapper">
+    <resultMap id="employeeMap" type="Employee">
+        <id property="id" column="id"/>
+        <result property="empName" column="emp_name"/>
+        <result property="gender" column="gender"/>
+        <result property="birthday" column="birthday"/>
+        <result property="phone" column="phone"/>
+        <result property="email" column="email"/>
+        <result property="address" column="address"/>
+        <result property="deptId" column="dept_id"/>
+        <result property="positionId" column="position_id"/>
+        <result property="hireDate" column="hire_date"/>
+        <result property="salary" column="salary"/>
+        <result property="status" column="status"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+        <association property="dept" javaType="Dept">
+            <id property="id" column="dept_id"/>
+            <result property="deptName" column="dept_name"/>
+        </association>
+        <association property="position" javaType="Position">
+            <id property="id" column="position_id"/>
+            <result property="positionName" column="position_name"/>
+        </association>
+    </resultMap>
+
+    <select id="findById" resultMap="employeeMap">
+        SELECT e.*, d.dept_name, p.position_name
+        FROM t_employee e
+        LEFT JOIN t_dept d ON e.dept_id = d.id
+        LEFT JOIN t_position p ON e.position_id = p.id
+        WHERE e.id = #{id}
+    </select>
+
+    <select id="findAll" resultMap="employeeMap">
+        SELECT e.*, d.dept_name, p.position_name
+        FROM t_employee e
+        LEFT JOIN t_dept d ON e.dept_id = d.id
+        LEFT JOIN t_position p ON e.position_id = p.id
+        ORDER BY e.create_time DESC
+    </select>
+
+    <select id="findPage" resultMap="employeeMap">
+        SELECT e.*, d.dept_name, p.position_name
+        FROM t_employee e
+        LEFT JOIN t_dept d ON e.dept_id = d.id
+        LEFT JOIN t_position p ON e.position_id = p.id
+        <where>
+            <if test="empName != null and empName != ''">
+                AND e.emp_name LIKE CONCAT('%', #{empName}, '%')
+            </if>
+            <if test="deptId != null">
+                AND e.dept_id = #{deptId}
+            </if>
+            <if test="positionId != null">
+                AND e.position_id = #{positionId}
+            </if>
+        </where>
+        ORDER BY e.create_time DESC
+        LIMIT #{offset}, #{pageSize}
+    </select>
+
+    <select id="count" resultType="int">
+        SELECT COUNT(*)
+        FROM t_employee e
+        <where>
+            <if test="empName != null and empName != ''">
+                AND e.emp_name LIKE CONCAT('%', #{empName}, '%')
+            </if>
+            <if test="deptId != null">
+                AND e.dept_id = #{deptId}
+            </if>
+            <if test="positionId != null">
+                AND e.position_id = #{positionId}
+            </if>
+        </where>
+    </select>
+
+    <insert id="insert" parameterType="Employee">
+        INSERT INTO t_employee (emp_name, gender, birthday, phone, email, address, dept_id, position_id, hire_date, salary, status, create_time, update_time)
+        VALUES (#{empName}, #{gender}, #{birthday}, #{phone}, #{email}, #{address}, #{deptId}, #{positionId}, #{hireDate}, #{salary}, #{status}, #{createTime}, #{updateTime})
+    </insert>
+
+    <update id="update" parameterType="Employee">
+        UPDATE t_employee
+        <set>
+            <if test="empName != null">emp_name = #{empName},</if>
+            <if test="gender != null">gender = #{gender},</if>
+            <if test="birthday != null">birthday = #{birthday},</if>
+            <if test="phone != null">phone = #{phone},</if>
+            <if test="email != null">email = #{email},</if>
+            <if test="address != null">address = #{address},</if>
+            <if test="deptId != null">dept_id = #{deptId},</if>
+            <if test="positionId != null">position_id = #{positionId},</if>
+            <if test="hireDate != null">hire_date = #{hireDate},</if>
+            <if test="salary != null">salary = #{salary},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <delete id="delete">
+        DELETE FROM t_employee WHERE id = #{id}
+    </delete>
+
+    <delete id="batchDelete">
+        DELETE FROM t_employee WHERE id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

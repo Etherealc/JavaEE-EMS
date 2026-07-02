@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.js.ccit.mapper.DeptMapper">
+    <resultMap id="deptMap" type="Dept">
+        <id property="id" column="id"/>
+        <result property="deptName" column="dept_name"/>
+        <result property="manager" column="manager"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+    <select id="findById" resultMap="deptMap">
+        SELECT * FROM t_dept WHERE id = #{id}
+    </select>
+
+    <select id="findAll" resultMap="deptMap">
+        SELECT * FROM t_dept ORDER BY create_time DESC
+    </select>
+
+    <insert id="insert" parameterType="Dept">
+        INSERT INTO t_dept (dept_name, manager, create_time, update_time)
+        VALUES (#{deptName}, #{manager}, #{createTime}, #{updateTime})
+    </insert>
+
+    <update id="update" parameterType="Dept">
+        UPDATE t_dept
+        <set>
+            <if test="deptName != null">dept_name = #{deptName},</if>
+            <if test="manager != null">manager = #{manager},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <delete id="delete">
+        DELETE FROM t_dept WHERE id = #{id}
+    </delete>
+
+    <select id="countByDeptId" resultType="int">
+        SELECT COUNT(*) FROM t_employee WHERE dept_id = #{id}
+    </select>
+</mapper>
